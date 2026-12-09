@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Atomarchiv – Escape Game</title>
+<style>
+:root{--bg:#101827;--panel:#18263b;--panel2:#213651;--ink:#eef5ff;--muted:#b8c8dc;--accent:#62d9c5;--gold:#ffd166;--bad:#ff7b7b;--line:#38506e}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top,#203858 0,#101827 55%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.45} .wrap{max-width:980px;margin:auto;padding:24px 16px 48px}.hero{padding:26px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#1d3854,#18263b);box-shadow:0 14px 40px #0005}.eyebrow{color:var(--accent);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}.hero h1{margin:.2rem 0 .5rem;font-size:clamp(2rem,5vw,3.5rem)}.hero p{max-width:760px;color:var(--muted);font-size:1.08rem}.progressbar{height:12px;background:#0e1521;border-radius:10px;overflow:hidden;margin-top:20px}.progress{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .4s}.status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.95rem;margin-top:9px}.screen{margin-top:18px;background:#16243a;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 10px 24px #0003}.screen h2{margin-top:0;color:var(--gold)}.scene{color:var(--muted);font-style:italic;border-left:4px solid var(--accent);padding-left:14px}.prompt{font-size:1.2rem;font-weight:750;margin:22px 0 14px}.choices{display:grid;gap:12px}.choice{background:var(--panel2);color:var(--ink);border:1px solid #49627f;border-radius:13px;padding:15px;text-align:left;font:inherit;cursor:pointer;transition:.18s}.choice:hover,.choice:focus{transform:translateY(-2px);border-color:var(--accent);background:#294663;outline:none}.choice:disabled{cursor:default;opacity:.7;transform:none}.feedback{margin-top:17px;padding:16px;border-radius:14px;display:none}.feedback.show{display:block}.correct{background:#123b3b;border:1px solid #43c9aa}.incorrect{background:#44252c;border:1px solid #ff7b7b}.feedback strong{display:block;margin-bottom:5px}.next{display:none;margin-top:16px;background:var(--accent);color:#10202a;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer}.next.show{display:inline-block}.next:hover{filter:brightness(1.08)}.tag{display:inline-block;padding:4px 9px;border-radius:999px;background:#2c4561;color:var(--muted);font-size:.82rem;margin:3px 4px 3px 0}.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}.fact{padding:13px;background:#122034;border-radius:12px;border:1px solid #2b425e}.fact b{color:var(--accent);display:block}.summary{display:none}.summary.show{display:block}.score{font-size:2.3rem;color:var(--gold);font-weight:900}.restart{background:transparent;color:var(--ink);border:1px solid var(--line);padding:11px 16px;border-radius:10px;cursor:pointer}.small{color:var(--muted);font-size:.92rem}footer{color:#9eb0c6;text-align:center;margin-top:22px;font-size:.85rem}@media(max-width:600px){.screen{padding:18px}.hero{padding:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Chemie · Klasse 9 · Escape Game</div>
+  <h1>Das Atomarchiv</h1>
+  <p>Ein Zeitportal führt dich durch die Geschichte der Atommodelle. Löse die Rätsel, prüfe Experimente und öffne am Ende das Archiv der modernen Chemie.</p>
+  <div class="progressbar" aria-label="Spielfortschritt"><div class="progress" id="progress"></div></div>
+  <div class="status"><span id="chapter">Start</span><span id="points">0 Punkte</span></div>
+</header>
+<main id="game" class="screen"></main>
+<section id="summary" class="screen summary" aria-live="polite"></section>
+<footer>Prototyp · Alle Inhalte laufen lokal in dieser Datei.</footer>
+</div>
+<script>
+const scenes=[
+ {model:'Dalton',year:'1803',title:'Das erste Siegel: Daltons Kugelmodell',scene:'Im Labor von John Dalton findest du gleich große, unteilbare Kugeln. Eine Tafel trägt die Aufschrift: „Ordne die Beobachtungen einem Modell zu.“',prompt:'Welche Aussage passt am besten zu Daltons Atommodell?',choices:[
+  ['Atome sind unteilbare Kugeln. Atome eines Elements sind gleichartig.',true,'Richtig! Dalton stellte sich Atome als kleinste, unteilbare Bausteine vor. Atome eines Elements haben bei ihm gleiche Eigenschaften.'],
+  ['Atome bestehen aus einem positiven Teil mit eingebetteten Elektronen.',false,'Das gehört zu Thomsons Modell, nicht zu Dalton. Dalton kannte Elektronen noch nicht.'],
+  ['Elektronen bewegen sich auf festen Schalen um einen Kern.',false,'Das ist eine Weiterentwicklung im Bohrschen Modell.'],
+  ['Im Atom gibt es fast nur leeren Raum und einen kleinen Kern.',false,'Diese Erkenntnis entstand durch Rutherfords Streuversuch.'] ]},
+ {model:'Dalton',year:'1803',title:'Das Rätsel der Verbindungen',scene:'Zwei verschiedene Stoffe reagieren. Es entsteht immer dieselbe Verbindung mit einem festen Mengenverhältnis. Ein Zahlenschloss verlangt eine Erklärung.',prompt:'Welche Erklärung passt zu Dalton?',choices:[
+  ['Atome verbinden sich in einfachen, festen Zahlenverhältnissen.',true,'Richtig! Verbindungen entstehen nach Dalton aus Atomen verschiedener Elemente in festen Zahlenverhältnissen.'],
+  ['Atome werden bei jeder Reaktion vollständig zerstört.',false,'Das widerspricht Daltons Grundidee: Atome werden bei chemischen Reaktionen neu angeordnet.'],
+  ['Nur Elektronen bestimmen die Masse einer Verbindung.',false,'Elektronen waren Dalton noch nicht bekannt und erklären nicht das feste Mengenverhältnis.'] ]},
+ {model:'Thomson',year:'1897',title:'Der Funke: Thomsons Entdeckung',scene:'Das Zeitportal springt ins Jahr 1897. Eine Kathodenstrahlröhre leuchtet. Thomson weist nach: Atome enthalten winzige negativ geladene Teilchen.',prompt:'Welche neue Aussage verändert Daltons Modell?',choices:[
+  ['Atome sind nicht unteilbar: Sie enthalten Elektronen.',true,'Richtig! Die Entdeckung des Elektrons zeigte, dass Atome aus kleineren Teilchen bestehen.'],
+  ['Atome bestehen nur aus Neutronen.',false,'Neutronen wurden später entdeckt und sind ungeladen.'],
+  ['Elektronen sind positiv geladen und bilden den Kern.',false,'Elektronen sind negativ geladen. Der Atomkern wurde erst durch Rutherford erkannt.'] ]},
+ {model:'Thomson',year:'1904',title:'Die richtige Skizze',scene:'Drei Skizzen liegen auf dem Tisch. Nur eine darf in den Tresor. Vergleiche die Beschreibungen genau.',prompt:'Welche Beschreibung gehört zum Thomsonschen Atommodell?',choices:[
+  ['Eine positiv geladene Kugel, in der negative Elektronen eingebettet sind.',true,'Richtig! Dieses Modell wird oft „Rosinenkuchenmodell“ genannt. Einen Atomkern gibt es darin noch nicht.'],
+  ['Ein winziger positiver Kern, um den Elektronen kreisen.',false,'Das beschreibt Rutherfords Kern-Hülle-Modell.'],
+  ['Elektronen bewegen sich auf bestimmten Schalen mit festen Energien.',false,'Das ist typisch für Bohr.'] ]},
+ {model:'Rutherford',year:'1911',title:'Die Goldfolie',scene:'Du beobachtest Rutherfords berühmten Streuversuch: Die meisten Teilchen fliegen durch eine Goldfolie, einige werden stark abgelenkt.',prompt:'Welche Schlussfolgerung erklärt die Beobachtung am besten?',choices:[
+  ['Das Atom ist größtenteils leer. Die positive Ladung und fast die gesamte Masse sitzen in einem kleinen Kern.',true,'Richtig! Die wenigen starken Ablenkungen zeigen einen kleinen, massereichen, positiv geladenen Kern.'],
+  ['Das Atom ist überall gleich dicht gefüllt.',false,'Dann würden die Teilchen nicht überwiegend gerade hindurchfliegen.'],
+  ['Die Elektronen sitzen in einer positiven Kugel verteilt.',false,'Das war Thomsons Vorstellung und erklärt die starken Ablenkungen nicht ausreichend.'] ]},
+ {model:'Bohr',year:'1913',title:'Das letzte Schloss: Energie-Schalen',scene:'Im letzten Raum glimmt ein Wasserstoff-Atom. Eine Leuchtlinie erscheint nur bei bestimmten Farben. Der Code fragt nach dem fehlenden Baustein.',prompt:'Was ergänzte Bohr an Rutherfords Modell?',choices:[
+  ['Elektronen dürfen nur bestimmte Energiezustände beziehungsweise Schalen einnehmen.',true,'Richtig! Beim Wechsel zwischen Schalen wird Energie aufgenommen oder als Licht abgegeben.'],
+  ['Der Atomkern verschwindet vollständig.',false,'Bohr behielt den Atomkern aus Rutherfords Modell bei.'],
+  ['Alle Atome sind wieder unteilbare Kugeln.',false,'Das wäre ein Rückschritt zu Dalton und passt nicht zu Elektronen und Kern.'] ]},
+ {model:'Bohr',year:'1913',title:'Das Archiv-Siegel',scene:'Das letzte Schloss verlangt einen Vergleich. Wähle die Aussage, die die Entwicklung am treffendsten zusammenfasst.',prompt:'Welche Aussage ist richtig?',choices:[
+  ['Die Modelle wurden durch neue Beobachtungen erweitert: Kugel → Elektronen → Kern → Schalen.',true,'Richtig! Wissenschaftliche Modelle werden verändert, wenn Experimente neue Erkenntnisse liefern.'],
+  ['Alle Modelle sagen genau dasselbe und unterscheiden sich nur im Namen.',false,'Die Modelle haben wichtige Unterschiede: zum Beispiel Teilbarkeit, Kern und Elektronenschalen.'],
+  ['Bohr verwarf alle Erkenntnisse von Dalton, Thomson und Rutherford.',false,'Bohr übernahm wichtige Bausteine und entwickelte sie weiter.'] ]}
+];
+let index=0,score=0,answered=0; const game=document.getElementById('game');
+function render(){const s=scenes[index]; document.getElementById('chapter').textContent=`Station ${index+1} von ${scenes.length} · ${s.model} (${s.year})`;document.getElementById('points').textContent=`${score} Punkte`;document.getElementById('progress').style.width=(index/scenes.length*100)+'%';game.innerHTML=`<h2>${s.title}</h2><div>${s.model==='Dalton'?'🔐':s.model==='Thomson'?'⚡':s.model==='Rutherford'?'🎯':'💡'} <span class="tag">${s.model}</span><span class="tag">${s.year}</span></div><p class="scene">${s.scene}</p><div class="prompt">${s.prompt}</div><div class="choices">${s.choices.map((c,i)=>`<button class="choice" data-i="${i}">${c[0]}</button>`).join('')}</div><div id="feedback" class="feedback"></div><button id="next" class="next">${index===scenes.length-1?'Archiv öffnen':'Nächste Station'}</button>`;document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.i)));}
+function answer(i){const s=scenes[index], c=s.choices[i]; document.querySelectorAll('.choice').forEach(b=>b.disabled=true);answered++;const f=document.getElementById('feedback');f.className='feedback show '+(c[1]?'correct':'incorrect');f.innerHTML=`<strong>${c[1]?'✓ Tresor geöffnet!':'↺ Noch nicht ganz.'}</strong>${c[2]}`;if(c[1])score+=10;document.getElementById('points').textContent=`${score} Punkte`;document.getElementById('next').classList.add('show');}
+document.addEventListener('click',e=>{if(e.target.id==='next'){if(index<scenes.length-1){index++;render()}else finish()} });
+function finish(){document.getElementById('progress').style.width='100%';game.style.display='none';const percent=Math.round(score/(scenes.length*10)*100);let msg=percent===100?'Fantastisch! Du hast das Atomarchiv vollständig entschlüsselt.':percent>=70?'Sehr gut! Du kannst die wichtigsten Unterschiede erklären.':'Guter Anfang! Wiederhole besonders die Unterschiede zwischen Thomson, Rutherford und Bohr.';const sum=document.getElementById('summary');sum.classList.add('show');sum.innerHTML=`<h2>🎉 Das Archiv ist geöffnet!</h2><p class="score">${score} / ${scenes.length*10} Punkte</p><p>${msg}</p><div class="facts"><div class="fact"><b>Dalton</b>unteilbare Kugeln; Atome eines Elements sind gleichartig</div><div class="fact"><b>Thomson</b>Elektronen in einer positiv geladenen Kugel</div><div class="fact"><b>Rutherford</b>kleiner, positiver Kern; viel leerer Raum</div><div class="fact"><b>Bohr</b>Elektronen auf bestimmten Energie-Schalen</div></div><p class="small">Merksatz: Neue Experimente führten dazu, dass ältere Modelle erweitert und verbessert wurden.</p><button class="restart" onclick="location.reload()">Spiel neu starten</button>`}
+render();
+</script>
+
+</body></html>
